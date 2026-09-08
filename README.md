@@ -1,42 +1,42 @@
 # Language
 
-## Содержание
-- [Аннотация](#аннотация)
-- [Frontend](#Frontend)
-- [Midlend](#Midlend)
-- [Backend и CPU](#Backend-и-CPU)
-- [Архитектура проекта](#Архитектура-проекта)
-- [Синтаксис](#Синтаксис)
-- [Программы](#Программы)
-- [Как собирать](#Как-собирать)
-- [Благодарность](#Благодарность)
+## Table of Contents
+- [Abstract](#abstract)
+- [Frontend](#frontend)
+- [Midlend](#midlend)
+- [Backend and CPU](#backend-and-cpu)
+- [Project Architecture](#project-architecture)
+- [Syntax](#syntax)
+- [Programs](#programs)
+- [How to Build](#how-to-build)
+- [Acknowledgements](#acknowledgements)
+
 ---
 
-## Аннотация
+## Abstract
 
-***Футбольный язык программирования*** (Football Language of programming) - программа, которая содержит в себе 4 блока: *Frontend*, *Midlend*, *Backend*, *CPU*.
+***Football Language of programming*** is a program that consists of 4 blocks: *Frontend*, *Midlend*, *Backend*, and *CPU*.
 
-Рассмотрим поподробнее каждую из подпрограмм.
+Let's examine each subprogram in more detail.
 
 ## Frontend
-- Данная подпрограмма считавает данные из текстового файла, в котором содержится программа, написанная на моем языке, и с помощью токенизатора создает лексемы, в которых содержатся числа, переменные, стандартные функции, оператооры, ключевые слова.
-- Далее с помощью рекурсивного спуска (алгоритм синтаксического анализа) происходит проверка текста программы на синтаксические ошибки, создаются узлы для дерева, в которых хранится информация: тип элемента, его стандартное условное обозначение и свзязь его с потомками.
-- Также вo *Frontend* включена программа *Build_graphviz*, которая строит дерево в и записывает его узлы и свзяи в файл с расширением *.dot*
-
+- This subprogram reads data from a text file containing a program written in my language and, using a tokenizer, creates tokens that include numbers, variables, standard functions, operators, and keywords.
+- Then, using recursive descent (a syntax analysis algorithm), it checks the program text for syntactic errors, creates nodes for the tree, storing information about each node: its type, its standard symbol, and its relationship with child nodes.
+- *Frontend* also includes the *Build_graphviz* program, which builds the tree and writes its nodes and relationships into a *.dot* file.
 
 ## Midlend
-- Данная подпрограмма упрощает созданное в *Frontend* дерево с помощью двух фунций *simplifier_conv_of_const* (свертка костант), которая считывает поддеревья, которые содержат лишь числа и математические оперции, и функция *remove_neutral_elements* (удаление нейтральных элементов), удаляет ненужные поддеревья, которые содержат уиножение на 0, прибавление 0, умножение на 1.
-- Программа в случае сохранения поддерева копирует его.
-- После выполнения всех действий дерево печтатеся в скобочном формате в файл *file_output.txt*, в котором хранится информация о каждом узле:
-    - его тип
-    - его условное обозначение
+- This subprogram simplifies the tree created in *Frontend* using two functions: *simplifier_conv_of_const* (constant folding), which scans subtrees that contain only numbers and mathematical operations, and *remove_neutral_elements* (removal of neutral elements), which removes unnecessary subtrees containing multiplication by 0, addition of 0, multiplication by 1, etc.
+- If a subtree is preserved, the program copies it.
+- After all operations, the tree is printed in bracket notation into the file *file_output.txt*, which stores information about each node:
+    - its type
+    - its symbol
 
-**Пример:**
+**Example:**
 ```c
   { #4# #=# { #1# #noRoots# }{ #0# #-111# }}
 ```
 
-**Таблица типов данных в дереве программы:**
+**Data type table for the tree nodes:**
 ```c
   enum Class_type
   {                     // examples
@@ -55,44 +55,43 @@
   };
 ```
 
-## Backend и CPU
-- Данная подпрограмма состоит из трех модулей:
+## Backend and CPU
+- This subprogram consists of three modules:
     - *input_output*
     - *translator*
     - *processor*
-- Подпрограмма *input_output.cpp* считывает информацию из файла *file_output.txt* и создает по нему дерево. Алгоритм реализован с помощью стека (вместо рекурсии).
-Созданное дерево эквивалентно дереву из *Midlend*.
-- Подпрограмма *translator* на основе созданного дерева создает ассемблерный код. Алгоритм основан на рекурсии.
-    - если встречается число, то добавляется команда *push число*
-    - если встречается переменная, то происходит проверка на ее инициализацию, а затем добавляется команда *push [ переменная ]* (если это инициализация, то pop [ переменная ])
-    - если это условный оператор, то сначала обходится поддерево с условием, затем поддерево с телом. для проверки условия используются условные джампы, например *jbe* (<=), *je* (==), *ja* (>) и тд.
-    - если встречается оператор, то печатается его ассемблерная команда, например *add*, *sqrt* и тд.
-- Программа *processor* состоит из двух блоков: *Assembler* и *СPU*
-    - *Assembler* считывает передавеаемый ему ассемблерный код и создает байткод
-    - *CPU* cчитывает созданный ассемблером байткод и декодирует команды и выполняет их.
+- The *input_output.cpp* module reads information from the *file_output.txt* file and builds a tree from it. The algorithm is implemented using a stack (instead of recursion). The created tree is equivalent to the tree from *Midlend*.
+- The *translator* module generates assembly code based on the created tree. The algorithm is recursive.
+    - If a number is encountered, the command *push number* is added.
+    - If a variable is encountered, it checks whether it has been initialised, and then adds the command *push [variable]* (if it is initialisation, it adds *pop [variable]*).
+    - If it is a conditional statement, it first traverses the subtree with the condition, then the subtree with the body. Conditional jumps such as *jbe* (<=), *je* (==), *ja* (>), etc. are used for condition checking.
+    - If an operator is encountered, its assembly command is printed, e.g. *add*, *sqrt*, etc.
+- The *processor* program consists of two parts: *Assembler* and *CPU*
+    - *Assembler* reads the assembly code passed to it and generates bytecode.
+    - *CPU* reads the bytecode generated by the assembler, decodes the instructions, and executes them.
 
-## Архитектура проекта
+## Project Architecture
 - *Frontend*
     - src
-        - *input_output.cpp*  // здесь содержатся функции распечатки дерева
+        - *input_output.cpp*  // contains tree printing functions
         - *main.cpp*
-        - *pacer.cpp*         // токенизатор и алгоритм синтаксического анализа
+        - *pacer.cpp*         // tokenizer and syntax analysis algorithm
     - include
         - *parcer.h*
     - library
         - *commands.h*
-        - *library_of_defines.h* // библиотека макросов
+        - *library_of_defines.h* // macro library
         - *errors.h*
 - *Midlend*
     - src
-        - *simplifier.cpp*       // 2 функции упрощения дерева (optimisations)
+        - *simplifier.cpp*       // 2 tree simplification functions (optimisations)
     - include
         - *simplifier.h*
-- *Backend* и *CPU*
+- *Backend* and *CPU*
     - src
-        - *input_iutput.cpp*     // функции считывания дерева и его распечтаки
+        - *input_iutput.cpp*     // tree reading and printing functions
         - *main.cpp*
-        - *translator.cpp*       // функция создания ассемблерного кода (кодогенерация)
+        - *translator.cpp*       // assembly code generation function (code generation)
     - include
         - *backend.h*
     - library
@@ -111,16 +110,16 @@
             - *DSL.h*
             - *commands.h*
 
-## Синтаксис
+## Syntax
 
-***Условия***
-- алгоритм синтаксического анализа
+***Conditions***
+- Syntax analysis algorithm
 
 ```c
 
   G         ::= equation '\0'
   equation  ::= assign ( ';'|'}' assign )+
-  assign    ::= var /*переменная*/ '=' E | var /*функция*/ '(' var')' | var /*условный оператор*/ condition body
+  assign    ::= var /*variable*/ '=' E | var /*function*/ '(' var')' | var /*conditional*/ condition body
   condition ::= '(' E 'SIGN' E ')'
   body      ::= '{' equation '}'
   E         ::= T ( '+'|'-' T )+
@@ -133,7 +132,7 @@
 
 ```
 
-***Футбольный Синтаксис***
+***Football Syntax***
 
 ```c
 
@@ -142,12 +141,12 @@
   match_start   //  {
   match_end     //  }
   score         //  =
-  Kick_off      //  in()  - функция ввода с клавиитауры
-  Change        //  out() - фцнкция вывода
+  Kick_off      //  in()  - input function
+  Change        //  out() - output function
 
 ```
 
-Знаки сравнения
+Comparison operators
 ```c
 
   red_cards     //  <
@@ -159,16 +158,16 @@
 
 ```
 
-## Программы
+## Programs
 
-- Для добавления новой программы, написанной на моем языке, стоит сначала изучить синтаксис, затем создать текстовый файл и запустить *Frontend*.
+- To add a new program written in my language, you should first study the syntax, then create a text file and run *Frontend*.
 
-### Пример программы **equation_solver**
+### Example program **equation_solver**
 
 ```c
-  Kick_off (Messi);    // ввод с клавиатуры
-  Kick_off (Neymar);   // ввод с клавиатуры
-  Kick_off (Kante);    // ввод с клавиатуры
+  Kick_off (Messi);    // input from keyboard
+  Kick_off (Neymar);   // input from keyboard
+  Kick_off (Kante);    // input from keyboard
 
   anyNum score 888;
   noRoots score -111;
@@ -224,24 +223,24 @@
 
 ```
 
-### Пример программы **factorial**
+### Example program **factorial**
 
 ```c
-  Kick_off (Neymar);   // ввод с клавиатуры
+  Kick_off (Neymar);   // input from keyboard
 
   undef score -111;
   Salah score 1;
 
-  VAR (Neymar goals 1)  // если номер меньше 1
+  VAR (Neymar goals 1)  // if number less than 1
   match_start
 
-      VAR (Neymar red_cards 0)  // если номер отрицательный
+      VAR (Neymar red_cards 0)  // if number is negative
       match_start
           Salah score undef;
           Change (Salah);
       match_end
 
-      VAR (Neymar ball_touch 0)  // если номер 1 или 0
+      VAR (Neymar ball_touch 0)  // if number is 1 or 0
       match_start
           Salah score 1;
           Change (Salah);
@@ -252,7 +251,7 @@
   VAR (Neymar yellow_cards 1)
   match_start
 
-      Extra_time (Neymar yellow_cards 0)  // цикл while
+      Extra_time (Neymar yellow_cards 0)  // while loop
       match_start
           Salah score Salah * Neymar;
           Neymar score Neymar - 1;
@@ -263,16 +262,16 @@
   match_end
 
 ```
-## Как собирать
+## How to Build
 
-- Сборка осуществляется с помощью *Cmake*
+- Build is done with *CMake*
 
 ```shell
   cmake -DCMAKE_BUILD_TYPE=Release -S . -B build
 
   cmake --build build
 ```
-Выбираем файл для компиляци. Пример для factorial.txt
+Choose the file to compile. Example for factorial.txt
 ```shell
   build/front.x text_files/factorial.txt   
 ```
@@ -286,8 +285,6 @@
   build/proc.x Backend/processor/Assembler/res_ass.txt  text_files/result_file.txt
 ```
 
-## Благодарность
-- Преподаватель [Илья Дединский](https://github.com/ded32)
-- Ментор [Алексей Дурнов](https://github.com/Panterrich)
-
-
+## Acknowledgements
+- Lecturer [Ilya Dedinsky](https://github.com/ded32)
+- Mentor [Alexey Durnov](https://github.com/Panterrich)
