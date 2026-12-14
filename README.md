@@ -17,6 +17,8 @@
 
 ***Football Language of programming*** is a program that consists of 4 blocks: *Frontend*, *Midlend*, *Backend*, and *CPU*.
 
+[![Architecture diagram of vladimir1t/language](https://gitdiagram.com/vladimir1t/language/diagram.png)](https://gitdiagram.com/vladimir1t/language?utm_source=readme&utm_medium=picture)
+
 Let's examine each subprogram in more detail.
 
 ## Frontend
